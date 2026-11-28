@@ -35,7 +35,7 @@ AlignTrailingComments: true
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
 IncludeCategories:
-  # Charon internal headers: "charon/..." or "module/name.hpp"
+  # ML internal headers: "ml/..." or "module/name.hpp"
   - Regex: '^"'
     Priority: 1
   # External / platform headers in angle brackets with a path or extension

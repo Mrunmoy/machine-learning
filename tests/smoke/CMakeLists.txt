@@ -10,7 +10,4 @@ if(CMAKE_CROSSCOMPILING)
     target_link_options(ml_embedded_consumer PRIVATE -nostdlib -Wl,-e,main
         "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/consumer.map")
 endif()
-if(ML_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
-    ml_add_test_executable(test_smoke SOURCES test_smoke.cpp DEPS ml::smoke)
-    add_test(NAME consumer_integration COMMAND ml_embedded_consumer)
-endif()
+ml_add_tests(smoke)

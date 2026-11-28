@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -47,6 +48,10 @@ FORBIDDEN_SYMBOLS: frozenset[str] = frozenset(
         "__cxa_allocate_exception",
         "__cxa_begin_catch",
         "__dynamic_cast",
+        "__cxa_rethrow",
+        "__cxa_free_exception",
+        "__gxx_personality_v0",
+        "_Unwind_Resume",
     }
 )
 
@@ -72,7 +77,11 @@ def check_archive(path: Path, nm: str = "nm") -> list[str]:
         sym = parts[-1]
         # Strip GLIBC version suffix (e.g., malloc@GLIBC_2.2.5)
         base_sym = sym.split("@", 1)[0]
-        if base_sym in FORBIDDEN_SYMBOLS:
+        allocating_operator = re.fullmatch(
+            r"_Zn[aw][mj](?:St11align_val_t)?(?:RKSt9nothrow_t)?"
+            r"|_Zd[la]Pv(?:[mj])?(?:St11align_val_t)?(?:RKSt9nothrow_t)?", base_sym)
+        type_info = base_sym.startswith(("_ZTI", "_ZTVN10__cxxabiv1"))
+        if base_sym in FORBIDDEN_SYMBOLS or allocating_operator or type_info:
             violations.append(f"{path.name}({current_obj}): forbidden undefined symbol '{sym}'")
     return violations
 

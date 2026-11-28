@@ -109,6 +109,18 @@ trusted self-hosted runner labeled `ml`, authenticated Claude CLI, Python and `g
 It checks out the default branch tooling and reviews the PR diff; it does not execute
 the PR code. Do not trigger it on arbitrary self-hosted pull_request events.
 The configured Claude account needs sufficient API credit or a working CLI subscription login.
+An inherited `ANTHROPIC_API_KEY` takes precedence over an existing subscription login.
+To deliberately use that login for a review, run:
+
+```bash
+python3 tools/claude_pr_review.py --repo Mrunmoy/machine-learning --pr 1 \
+    --commit <current-pr-head-sha> --auth subscription
+```
+
+`--auth subscription` removes API-key/token overrides only from the Claude child process;
+it does not modify your shell, credentials, or GitHub authentication. `--auth default`
+preserves configured authentication. The manual workflow exposes the same choice.
+Review generation has Claude tools disabled: it evaluates the supplied standard and diff.
 Its script posts review comments to the selected PR. This capability needs explicit
 review dispatch and is separate from the unprivileged build workflow.
 

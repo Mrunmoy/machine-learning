@@ -8,6 +8,11 @@ on:
         description: Pull request number to review
         required: true
         type: number
+      auth:
+        description: Claude authentication source
+        type: choice
+        options: [default, subscription]
+        default: subscription
 permissions:
   contents: read
   pull-requests: write
@@ -22,8 +27,9 @@ jobs:
       - name: Run inline PR review
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLAUDE_AUTH: ${{ inputs.auth }}
           PR_NUMBER: ${{ inputs.pr_number }}
           REPOSITORY: ${{ github.repository }}
         run: |
           HEAD_SHA=$(gh pr view "$PR_NUMBER" --repo "$REPOSITORY" --json headRefOid --jq .headRefOid)
-          python3 tools/claude_pr_review.py --repo "$REPOSITORY" --pr "$PR_NUMBER" --commit "$HEAD_SHA"
+          python3 tools/claude_pr_review.py --repo "$REPOSITORY" --pr "$PR_NUMBER" --commit "$HEAD_SHA" --auth "$CLAUDE_AUTH"

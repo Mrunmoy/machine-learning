@@ -15,7 +15,7 @@ Checks: >
   cppcoreguidelines-avoid-non-const-global-variables,
   bugprone-*,
   -bugprone-easily-swappable-parameters
-WarningsAsErrors: 'readability-identifier-naming'
+WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/src/.*'
 CheckOptions:
   - { key: readability-identifier-naming.NamespaceCase,            value: lower_case }

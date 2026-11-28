@@ -24,6 +24,16 @@ function(ml_apply_coverage target)
     endif()
 endfunction()
 
+function(ml_apply_sanitizers target)
+    if(ML_ENABLE_SANITIZERS AND NOT CMAKE_CROSSCOMPILING)
+        target_compile_options(${target} PRIVATE
+            -fsanitize=address,undefined -fno-sanitize=vptr
+            -fno-sanitize-recover=all -fno-omit-frame-pointer)
+        target_link_options(${target} PUBLIC
+            -fsanitize=address,undefined -fno-sanitize=vptr -fno-sanitize-recover=all)
+    endif()
+endfunction()
+
 function(ml_apply_embedded_flags target)
     target_compile_options(${target} PRIVATE
         -fno-exceptions
@@ -31,10 +41,7 @@ function(ml_apply_embedded_flags target)
         -ffunction-sections
         -fdata-sections
     )
-    if(ML_ENABLE_SANITIZERS AND NOT CMAKE_CROSSCOMPILING)
-        target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer)
-        target_link_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize=vptr)
-    endif()
+    ml_apply_sanitizers(${target})
 endfunction()
 
 function(ml_add_module name)
@@ -122,10 +129,7 @@ function(ml_add_test_executable name)
     target_compile_features(${name} PRIVATE cxx_std_20)
     ml_apply_warnings(${name})
     ml_apply_coverage(${name})
-    if(ML_ENABLE_SANITIZERS AND NOT CMAKE_CROSSCOMPILING)
-        target_compile_options(${name} PRIVATE -fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer)
-        target_link_options(${name} PRIVATE -fsanitize=address,undefined -fno-sanitize=vptr)
-    endif()
+    ml_apply_sanitizers(${name})
     target_link_libraries(${name} PRIVATE ${ARG_DEPS} GTest::gtest_main GTest::gmock)
     gtest_discover_tests(${name} DISCOVERY_TIMEOUT 30)
 endfunction()

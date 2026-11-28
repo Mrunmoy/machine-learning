@@ -25,18 +25,18 @@ mechanical parts; this document is the source of truth.
 
 | Element | Style | Example |
 |---|---|---|
-| Files, folders | `snake_case` | `packet_buffer.hpp`, `arp_cache.cpp` |
-| Namespaces | `snake_case`, rooted at `ml` | `ml::core`, `ml::ipv4` |
-| Classes, structs, unions | `snake_case` | `packet_buffer`, `arp_table`, `ipv4_header` |
+| Files, folders | `snake_case` | `workspace.hpp`, `model_parameters.cpp` |
+| Namespaces | `snake_case`, rooted at `ml` | `ml::core`, `ml::numeric` |
+| Classes, structs, unions | `snake_case` | `workspace`, `model_parameters`, `tensor_shape` |
 | Enums and their values | `snake_case` | `enum class error { ok, no_buffer }` |
-| Functions, methods | `snake_case` | `parse_header()`, `enqueue_rx()` |
-| Variables, parameters | `snake_case` | `timeout_ms`, `payload_len` |
-| Private/protected members | `m_` + `snake_case` | `m_pool`, `m_clock` |
-| Constants (`constexpr`, `static const`) | `k_` + `snake_case` | `k_mtu`, `k_max_retries` |
+| Functions, methods | `snake_case` | `validate_shape()`, `evaluate()` |
+| Variables, parameters | `snake_case` | `sample_count`, `workspace_bytes` |
+| Private/protected members | `m_` + `snake_case` | `m_workspace`, `m_parameters` |
+| Constants (`constexpr`, `static const`) | `k_` + `snake_case` | `k_capacity`, `k_max_iterations` |
 | Template parameters | `PascalCase` | `template <typename T, size_t Capacity>` |
 | Type aliases | `snake_case`, `_t` suffix not used | `using timestamp_ms = uint64_t;` |
 | Macros (only when unavoidable) | `SCREAMING_SNAKE_CASE` | `ML_ASSERT_STATIC` |
-| Test files | `test_<name>.cpp` | `test_packet_buffer.cpp` |
+| Test files | `test_<name>.cpp` | `test_workspace.cpp` |
 
 Include units in names when not obvious: `timeout_ms`, `rtt_us`, `mtu_bytes`.
 
@@ -68,7 +68,7 @@ comment syntax (JSON such as `CMakePresets.json`) are covered by `LICENSE`.
 ### 3.3 Sources (`.cpp`)
 
 - No Doxygen repeats. The header documents *what*; `.cpp` comments explain
-  non-obvious *why* (RFC section, edge case, trade-off).
+  non-obvious *why* (equation reference, edge case, trade-off).
 - File-local constants, helpers, and statics go at the top in an anonymous
   namespace before any function definition.
 - Definitions appear in the same order and under the same section markers as
@@ -109,8 +109,8 @@ Lower-case title, box-drawing rule to column 64.
   change are `const`.
 - **`[[nodiscard]]`** on every function returning `bool`, an error/result type,
   or a value the caller must inspect.
-- **Explicit error propagation:** return `ml::core::error` or
-  `ml::core::result<T>`. Let error codes trickle up to the caller without
+- **Explicit error propagation:** return the component's documented error/result type
+  (shared error/result APIs will be designed under TDD when needed). Let errors reach the caller without
   translating them unless translation is strictly required to preserve
   encapsulation. Every error return must be checked—never silence errors with
   `(void)` casts. Never throw, never use `errno`-style globals.
@@ -121,8 +121,9 @@ Lower-case title, box-drawing rule to column 64.
 - **Atomics:** always specify explicit memory order (`acquire`, `release`,
   `relaxed`, `acq_rel`).
 - **RAII:** every pool lease, lock, or resource acquisition uses an RAII guard.
-- **Safe parsing:** never reinterpret raw packet bytes via packed C++ structs.
-  Always bounds-check and decode explicitly using byte-order helpers.
+- **Safe storage access:** validate shapes, lengths, alignment and aliasing before
+  indexing numerical buffers. Never reinterpret serialized bytes through packed structs;
+  decode model storage explicitly at adapter boundaries.
 - **`auto`:** restrict to iterators, structured bindings, and lambdas.
 - **No unbounded operations:** every loop, queue, retry, and timer list has a
   compile-time or explicitly configured upper bound.
@@ -155,6 +156,6 @@ Lower-case title, box-drawing rule to column 64.
   and merge only after review and green CI.
 - Keep commit messages short, imperative, and concise. No AI attribution
   anywhere in code, docs, commits, or PRs.
-- Every milestone/RFC workstream includes a `README.md` with direct links to
-  authoritative RFCs (raw RFC texts are not committed), a development journal
+- Every milestone/component includes a `README.md` with direct links to
+  authoritative mathematical or engineering references, a development journal
   under `docs/journal/`, and Mermaid diagrams where helpful.

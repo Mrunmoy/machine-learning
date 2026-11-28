@@ -50,3 +50,34 @@ commit b5c23544d0b29f3f02260bd6bbee1f485bdc4825 from a clean checkout.
 - PR #1 remains unmerged pending review. The stricter sanitizer profile passed all three local CTests.
   Final head CI status is available in PR checks and must be green before merge. No algorithm work begins before infrastructure review. Coverage is N/A because production src contains no C++ implementation.
 Do not mark this milestone complete until mandatory gates and reviews are resolved.
+
+## Review continuation — 2026-11-29
+
+The authentication failure was an API-key override, not an unavailable subscription.
+An existing Claude Max login works when ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN are omitted
+from the child environment. Added explicit --auth subscription (default still preserves
+configured authentication), workflow selection and documentation; global credentials unchanged.
+
+Round 1 on 87db973 posted review 6099993469 with ten findings. The inherited reviewer
+truncated the diff, so this round is partial and not evidence of full review coverage.
+Changes addressing all findings:
+
+- All enabled clang-tidy diagnostics are errors; a real mutable-global fixture failed
+  before the fix and now returns nonzero as required.
+- Shared sanitizer helper uses -fno-sanitize-recover=all. A standalone invalid-shift
+  fixture (without preset environment variables) now fails. Signed overflow was unsuitable
+  for this regression because the Nix toolchain defines wrapping behavior through hardening.
+- Smoke tests moved into the component's tests/ directory and exercise ml_add_tests.
+  Both global-ON/module-OFF and global-OFF/module-ON were observed failing before fixes;
+  both now configure, build, and register exactly the expected tests.
+- Extended sized/aligned allocation, exception/unwind and RTTI symbol detection;
+  all seeded symbols failed detection before the fix and now are rejected.
+- Review diffs are batched without dropping files; oversized individual patches fail
+  explicitly, tools/MCP are disabled, and PR head changes abort posting stale reviews.
+  Batch completeness, oversize rejection and head mismatch tests were red before implementation.
+- Scope compiler-wrapper include exports to the Clang analysis preset.
+- Correct networking examples and formatter comments; normalize shell printf escapes.
+
+Eighteen tooling tests pass in Nix, including the real compiler/CMake/clang-tidy tests.
+Full local verification passed after the fixes: all host profiles, strict analysis,
+allocation scans and ARM compile/link checks. Complete follow-up review is next.

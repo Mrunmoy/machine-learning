@@ -53,3 +53,11 @@ hardware driver. Use -nostdlib and an explicit entry for the fixture. Preserve s
 for allocation scanning; retain linker maps and compiler stack-usage output. Actual
 board support, hard-float tuning, total application memory and runtime validation are
 future milestones. ARM Cortex-M7, RP2040 and ESP32 are not claimed supported yet.
+
+## Review hardening
+
+Review found that inherited naming-only clang-tidy errors did not enforce the documented
+analysis gate. All enabled diagnostics are now fatal. Sanitizer failure is encoded in
+compile flags as well as preset environment. The Clang include-export workaround is
+limited to its analysis preset. Review batching preserves the complete diff; explicit
+subscription selection avoids API-key overrides without changing global credentials.
