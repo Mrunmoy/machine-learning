@@ -1,0 +1,13 @@
+build/
+build-*/
+out/
+.cache/
+compile_commands.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+result
+result-*
