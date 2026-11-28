@@ -1,15 +1,11 @@
-# Implementation plan
+# Roadmap
 
-1. Adopt standards, architecture boundaries, contracts and documentation.
-2. Establish pinned setup, CMake helpers/profiles and infrastructure fixtures.
-3. Verify formatting, analysis, host matrices, sanitizers, coverage policy and ARM smoke.
-4. Open the bootstrap PR, run CI, record review rounds and resolve findings.
-5. Begin the first collaborative mathematical lesson only after infrastructure review.
+| Milestone | Scope | Status |
+|---|---|---|
+| Infrastructure | Locked tools, build profiles, host tests, analysis and ARM compile/link checks | Complete; [journal](journal/m0-infrastructure.md) |
+| One-input linear model | Prediction, loss, parameter updates and a tested C++ component | Introductory [lesson](lessons/01-linear-model.md) drafted; paused |
+| Embedded experiments | Board integration and measured memory, stack and execution costs | Future work; board not selected |
 
-No algorithm implementation is authorized as part of bootstrap. For each later lesson:
-problem → model → derivation of each operation → worked example → C++ contracts → TDD
-→ collaborative implementation → correctness/resource verification → permanent lesson.
-
-Each milestone uses a feature branch and small PR; no direct main push except the
-user-requested initial README commit. Completion requires green CI, resolved mandatory
-reviews, current documentation, and requirement-to-test evidence.
+Algorithm milestones connect derivations and manual examples to component contracts,
+behavioral tests and resource measurements. Later algorithms will build on the completed
+lessons.

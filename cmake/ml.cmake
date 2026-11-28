@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Mrunmoy <mrunmoy@gmail.com>
-#
-# Reusable CMake helpers for ml modules and per-module tests/ directories.
 
 include_guard(GLOBAL)
 

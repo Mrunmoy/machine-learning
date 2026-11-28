@@ -1,5 +1,5 @@
 # Production components
 
-No production components exist yet. Add each component under its own directory with
-CMakeLists.txt, README.md, include/ml/<component>/ and tests/CMakeLists.txt. Define
-contracts and failing tests first. Consume dependencies through ml::<component> targets.
+Production components will live here. Each component has public headers under
+`include/ml/<component>/`, a README describing its contract, and co-located `tests/`.
+Consumers link through `ml::<component>` CMake targets.

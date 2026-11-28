@@ -1,8 +1,8 @@
 # Test strategy
 
-All functional development follows requirements/design/contracts → failing tests →
-observed intended failure → minimum implementation → passing tests → refactor → full
-verification → journal and traceability updates. Do not write retrospective tests.
+Functional changes follow Red–Green–Refactor: derive expected behavior from the
+contract, observe the intended test failure, implement, then refactor. Journals record
+the failing evidence and verification results.
 
 Use GoogleTest/GoogleMock on the host, per-component tests/CMakeLists.txt and target
 aliases. Never use sleeps or nondeterministic global RNG state. Independent consumers
@@ -15,7 +15,11 @@ training/inference consistency. Specify absolute/relative tolerances and why the
 valid for each scalar type and magnitude; do not assert universal cross-toolchain
 bitwise equality. Record equation IDs and independent expected-value calculations.
 
-## Bootstrap checks
+## Infrastructure checks
+
+[Infrastructure contracts](BOOTSTRAP_CONTRACT.md) map requirements to verification.
+Algorithm components will link equation IDs, contracts and implementations to named
+numerical oracle tests.
 
 - Python unittest tests command failure propagation, ordering, cwd independence,
   coverage thresholds and allocation-scanner cross-toolchain behavior.
@@ -27,6 +31,6 @@ bitwise equality. Record equation IDs and independent expected-value calculation
 - Coverage is >=90% lines/branches when production exists; bootstrap fixtures excluded.
 
 Tooling lives outside the embedded core and may allocate. GoogleTest is never linked
-into the embedded consumer. No claim of algorithm coverage is made during bootstrap.
-Memory verification includes archives now, ARM linker maps and .su files; future
-components need measured object/workspace sizes and bounded call-chain stack budgets.
+into the embedded consumer. Memory verification uses archives, ARM linker maps and
+`.su` files. Components need measured object/workspace sizes and bounded call-chain
+stack budgets.

@@ -2,14 +2,13 @@
 
 Updated: 2026-11-29.
 
-- Infrastructure branch: feat/infrastructure-bootstrap.
-- [PR #1](https://github.com/Mrunmoy/machine-learning/pull/1): prepared for merge; not merged.
-- Standards, locked Nix setup, convenience scripts and full verification infrastructure implemented.
-- Claude authentication fixed using the existing subscription login with child-only auth selection.
-- Three review rounds completed; all findings addressed with regression evidence in the journal.
-- Final local verification: 33 tooling tests, all host profiles, strict analysis, formatting,
-  allocation checks and ARM compile/link passed.
-- GitHub checks on the PR report the final head's clean-checkout CI status; green is required to merge.
-- ML algorithms: not started. The next step after merge is the first collaborative mathematical lesson.
+- Infrastructure merged in [PR #1](https://github.com/Mrunmoy/machine-learning/pull/1).
+  Locked Nix setup, build scripts and verification gates are available.
+- Infrastructure head `3d5fb47` passed clean-checkout CI. Local verification passed
+  33 tooling tests, all four host test profiles, formatting, static analysis,
+  allocation checks and ARM compile/link checks.
+- Lessons are paused. [Lesson 1](lessons/01-linear-model.md) currently covers the
+  prediction equation, slope, bias and a worked calibration example.
+- Production ML components have not been implemented.
 
-See [the journal](journal/m0-infrastructure.md) for review history and Red–Green–Refactor evidence.
+See the [infrastructure journal](journal/m0-infrastructure.md) for test evidence.

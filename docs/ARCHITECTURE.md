@@ -28,8 +28,7 @@ Each future component contract documents input shape, scalar type, units, valid 
 aliasing, ownership/lifetime, output/error behavior, mutation on failure, numerical
 assumptions, workspace size/alignment, operation bounds, and thread/reentrancy rules.
 Training iterations and workspace must have explicit limits. Host allocation is kept
-outside core targets. Error/result designs will be selected under TDD when needed;
-no network-specific result/container code is copied speculatively.
+outside core targets.
 
 Public templates must be instantiated in embedded-compatible consumer fixtures;
 interface targets alone cannot enforce consumer compile flags or be scanned as archives.
