@@ -1,0 +1,171 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 21,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "host-debug",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "ON",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "host-clang",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-clang",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "ON",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "host-sanitizers",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-sanitizers",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "ON",
+                "CMAKE_CXX_COMPILER": "g++",
+                "ML_ENABLE_SANITIZERS": "ON"
+            }
+        },
+        {
+            "name": "host-release",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "ON",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "host-coverage",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-coverage",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "ON",
+                "CMAKE_CXX_COMPILER": "g++",
+                "ML_ENABLE_COVERAGE": "ON"
+            }
+        },
+        {
+            "name": "host-minsize",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host-minsize",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "OFF",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "arm-cortex-m4",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/arm-cortex-m4",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ML_BUILD_TESTS": "OFF",
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/arm-cortex-m4.cmake"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "host-debug",
+            "configurePreset": "host-debug"
+        },
+        {
+            "name": "host-clang",
+            "configurePreset": "host-clang"
+        },
+        {
+            "name": "host-sanitizers",
+            "configurePreset": "host-sanitizers"
+        },
+        {
+            "name": "host-release",
+            "configurePreset": "host-release"
+        },
+        {
+            "name": "host-coverage",
+            "configurePreset": "host-coverage"
+        },
+        {
+            "name": "host-minsize",
+            "configurePreset": "host-minsize"
+        },
+        {
+            "name": "arm-cortex-m4",
+            "configurePreset": "arm-cortex-m4"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "host-debug",
+            "configurePreset": "host-debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "host-clang",
+            "configurePreset": "host-clang",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "host-sanitizers",
+            "configurePreset": "host-sanitizers",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "host-release",
+            "configurePreset": "host-release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "host-coverage",
+            "configurePreset": "host-coverage",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        }
+    ]
+}
