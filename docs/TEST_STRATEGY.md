@@ -31,5 +31,6 @@ numerical oracle tests.
 - Coverage is >=90% lines/branches when production exists; bootstrap fixtures excluded.
 
 Tooling lives outside the embedded core and may allocate. GoogleTest is never linked
-into the embedded consumer. Memory verification includes archives now, ARM linker maps and .su files; future
-components need measured object/workspace sizes and bounded call-chain stack budgets.
+into the embedded consumer. Memory verification uses archives, ARM linker maps and
+`.su` files. Components need measured object/workspace sizes and bounded call-chain
+stack budgets.

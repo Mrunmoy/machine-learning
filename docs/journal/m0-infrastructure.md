@@ -37,3 +37,11 @@ MinSizeRel and ARM compile/link checks. Production coverage was N/A.
 
 The ARM fixture archive measured 4 bytes of text and zero data/bss. This measures
 the fixture only; application storage and stack usage require separate accounting.
+
+## Documentation maintenance — 2026-11-29
+
+[PR #2](https://github.com/Mrunmoy/machine-learning/pull/2) condenses the documentation
+and consolidates infrastructure traceability. Review of `9c9b003` identified equation
+rendering and policy-preservation issues; fixes retain the original ADR-003 scope
+and place work instructions in AGENTS.md. Existing mathematical test requirements
+and architecture constraints remain in their respective documents.

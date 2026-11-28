@@ -1,6 +1,6 @@
 # Project instructions
 
-Read docs/PROJECT_BRIEF.md, docs/CODING_STANDARD.md, docs/ARCHITECTURE.md and
+Read docs/CODING_STANDARD.md, docs/ARCHITECTURE.md, docs/TEST_STRATEGY.md and
 current docs/PROGRESS.md before functional work. The networking reference stays read-only.
 
 Use C++20, allocation-free exception-free RTTI-free core components, explicit ownership,
@@ -14,7 +14,13 @@ feature PRs, allow three review rounds, and resolve mandatory findings before co
 
 Teach each algorithm collaboratively: derive equations, work a manual example, explain
 operations, define contracts, then implement under TDD. Do not implement algorithms
-ahead of the user's learning progression. Infrastructure may be automated.
+ahead of the user's learning progression. Infrastructure may be automated. Keep mathematical operations explicit rather than
+hiding them behind external ML libraries. Document intentional deviations from the
+engineering requirements and obtain approval before adopting them.
+
+Complete milestones only after verification and remote CI pass, mandatory findings
+are resolved, and contracts, traceability and documentation are current. Record
+review failures as failures, including unavailable reviewers.
 
 ## Documentation and code hygiene
 

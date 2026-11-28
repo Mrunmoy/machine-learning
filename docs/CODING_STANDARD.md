@@ -109,8 +109,7 @@ Use markers when they help navigate a longer file: lower-case title, rule to col
 - **`[[nodiscard]]`** on every function returning `bool`, an error/result type,
   or a value the caller must inspect.
 - **Explicit error propagation:** return the component's documented error/result type
-  and let errors reach the caller without
-  translating them unless translation is strictly required to preserve
+  and let errors reach the caller without translating them unless required to preserve
   encapsulation. Every error return must be checked—never silence errors with
   `(void)` casts. Never throw, never use `errno`-style globals.
 - **Slim signatures & SOLID:** keep functions focused (Single Responsibility)

@@ -33,7 +33,8 @@ compilation and linking; on-device execution requires a board integration.
 
 Run `./tools/dev.sh help` for commands. Scripts resolve their own repository path,
 so they also work when invoked from another current directory. They enter the pinned
-shell automatically unless already inside it.
+shell automatically unless already inside it; system tools require the explicit
+`ML_USE_SYSTEM_TOOLS=1` opt-out described below.
 
 To use an interactive shell:
 

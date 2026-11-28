@@ -16,11 +16,14 @@ Nix supports native debugging without maintaining a second container environment
 the trade-off is an initial Nix installation and dependency download. CMake remains
 usable independently, with version 3.21 required for preset schema version 3.
 
-## ADR-003: Independent training and inference
+## ADR-003: Domain adaptations
 
-Inference depends only on numerical components and shared contracts, so applications
-can omit training code. Platform adapters sit outside the core. Equation and
-requirement identifiers connect mathematical lessons to component tests.
+The project retains the reference's build and coding conventions, with `ml`/`ML`
+namespace and configuration prefixes. Networking protocols and reactor/platform
+abstractions are omitted. Equation and requirement identifiers replace RFC traceability.
+The [ML architecture](ARCHITECTURE.md) defines the dependency direction: inference
+depends only on numerical components and shared contracts, so applications can omit
+training code. Platform adapters sit outside the core.
 
 ## ADR-004: Verification across toolchains
 
@@ -29,7 +32,8 @@ of defects. All enabled clang-tidy diagnostics are fatal, and sanitizer compile 
 disable recovery so failures propagate even outside the presets.
 
 Production C++ requires at least 90% line and branch coverage; tests and dependencies
-are excluded. An empty production tree reports N/A. Templates need representative
+are excluded. Changes to coverage exclusions require documented review.
+An empty production tree reports N/A. Templates need representative
 consumer instantiations because symbol scanning cannot inspect uninstantiated code.
 Scanning also cannot prove the absence of indirect allocation, so contracts and
 dependencies need review.

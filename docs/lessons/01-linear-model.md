@@ -1,6 +1,6 @@
 # Lesson 1 — A one-input linear model
 
-## Step 1: What is a model?
+## What is a model?
 
 Suppose a sensor outputs voltage and we want to predict temperature. For this
 invented calibration example, reference measurements give us these pairs:
@@ -19,9 +19,9 @@ Assume each additional volt changes the predicted temperature by a constant amou
 Multiplying x by w gives the change relative to zero volts. Add the baseline b to
 obtain the prediction. This gives equation LM-001:
 
-\[
+$$
 \hat{y} = wx + b.
-\]
+$$
 
 - x: the input voltage.
 - y: the reference temperature measured for an example.
@@ -45,9 +45,9 @@ We have inferred these parameters manually. An automated training rule is a late
 
 Using w = 20 and b = 10:
 
-\[
+$$
 \hat{y} = 20(1.5) + 10 = 30 + 10 = 40\;\text{degrees C}.
-\]
+$$
 
 Multiplication scales the voltage into a temperature change; addition supplies the
 baseline. This predicts a temperature at a voltage between the supplied examples.
