@@ -1,6 +1,6 @@
 # Infrastructure contract
 
-Status: implementation in progress; approved bootstrap scope, 2026-11-29.
+Status: implemented and locally verified; review pending, 2026-11-29.
 
 No ML algorithms are part of this milestone. Build fixtures test infrastructure only.
 

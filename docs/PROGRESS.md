@@ -6,6 +6,9 @@ Updated: 2026-11-29.
 - Infrastructure branch: feat/infrastructure-bootstrap.
 - Standards, locked dependencies, scripts, build profiles and CI: implemented; full local verification passed.
 - ML algorithms: not started.
-- Remote CI and review rounds: pending.
+- [PR #1](https://github.com/Mrunmoy/machine-learning/pull/1): open, unmerged.
+- Clean-checkout CI run 46186944787: passed on b5c2354; subsequent head status is reported by the PR checks.
+- Claude review: attempted, unavailable because configured API account has insufficient credits.
+- Review completion remains a prerequisite before algorithm development.
 
 The bootstrap milestone remains open until verification and review evidence are recorded.

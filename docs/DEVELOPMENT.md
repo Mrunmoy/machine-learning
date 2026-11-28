@@ -108,6 +108,7 @@ The adapted Claude workflow is manually dispatched with a PR number and requires
 trusted self-hosted runner labeled `ml`, authenticated Claude CLI, Python and `gh`.
 It checks out the default branch tooling and reviews the PR diff; it does not execute
 the PR code. Do not trigger it on arbitrary self-hosted pull_request events.
+The configured Claude account needs sufficient API credit or a working CLI subscription login.
 Its script posts review comments to the selected PR. This capability needs explicit
 review dispatch and is separate from the unprivileged build workflow.
 

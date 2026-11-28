@@ -35,5 +35,18 @@ supplied it without a separate install. Initial Nix-store access required sandbo
 Full local verification passed: nine tooling tests, all three CTests in each of four
 host profiles, formatting, clang-tidy, MinSizeRel checks and ARM compile/link/scanning.
 ARM smoke archive measured 4 bytes text, zero data/bss; this is a fixture, not an ML budget.
-Shell syntax and local Markdown links passed. Remote CI and review rounds are pending. Coverage is N/A because production src contains no C++ implementation.
+Shell syntax and local Markdown links passed. GitHub CI run 46186944787 passed on
+commit b5c23544d0b29f3f02260bd6bbee1f485bdc4825 from a clean checkout.
+
+## Review status
+
+- Local inspection: made sanitizer failures fatal through CTest environment settings;
+  UBSan's default recovery could otherwise allow a diagnostic with a successful exit.
+- Automated review round 1 attempted against b5c23544d0b29f3f02260bd6bbee1f485bdc4825:
+  Claude CLI failed with "Credit balance is too low". No review was posted; no completed
+  review round is claimed. The configured API authentication took precedence over the
+  CLI login. Credentials and account routing were not changed.
+- Rounds 2–3: not attempted because the same account-credit blocker remains.
+- PR #1 remains unmerged pending review. The stricter sanitizer profile passed all three local CTests.
+  Final head CI status is available in PR checks and must be green before merge. No algorithm work begins before infrastructure review. Coverage is N/A because production src contains no C++ implementation.
 Do not mark this milestone complete until mandatory gates and reviews are resolved.
