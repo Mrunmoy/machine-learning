@@ -8,4 +8,4 @@
 - claude_pr_review.py: explicitly invoked GitHub review through an authenticated Claude CLI.
 - tests/: behavioral unittest checks for tooling, run with dev.sh tool-tests.
 
-See ../docs/DEVELOPMENT.md for dependencies, command semantics and troubleshooting.
+See [development setup](../docs/DEVELOPMENT.md) for dependencies, commands and troubleshooting.

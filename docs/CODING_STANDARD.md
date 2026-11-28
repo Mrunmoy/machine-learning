@@ -55,10 +55,9 @@ comment syntax (JSON such as `CMakePresets.json`) are covered by `LICENSE`.
 ### 3.2 Headers (`.hpp`)
 
 - `#pragma once`.
-- File-level Doxygen block: `@file` and `@brief`.
-- Every declaration visible outside the file is documented with Doxygen
-  (`@brief`, `@param`, `@return`, and `@note`/`@warning` for ownership,
-  reentrancy, ISR, or timing rules).
+- Use Doxygen for public contracts that names and types do not convey: valid inputs,
+  units, ownership, failure behavior, reentrancy and resource bounds. Avoid repeating
+  signatures or adding empty documentation fields.
 - Include order, each group alphabetical and separated by a blank line:
   1. this module's own header (in its `.cpp` only),
   2. other `ml` headers (`"ml/core/error.hpp"`),
@@ -82,7 +81,7 @@ comment syntax (JSON such as `CMakePresets.json`) are covered by `LICENSE`.
 // ── file-local ───────────────────────────────────────────────
 ```
 
-Lower-case title, box-drawing rule to column 64.
+Use markers when they help navigate a longer file: lower-case title, rule to column 64.
 
 ## 4. Formatting
 
@@ -98,7 +97,7 @@ Lower-case title, box-drawing rule to column 64.
 3. `static constexpr` members
 4. constructors / destructor
 5. deleted or defaulted copy / move
-6. public methods, grouped under section markers
+6. public methods
 7. `protected:` virtual methods
 8. `private:` helper methods, then data members
 
@@ -110,7 +109,7 @@ Lower-case title, box-drawing rule to column 64.
 - **`[[nodiscard]]`** on every function returning `bool`, an error/result type,
   or a value the caller must inspect.
 - **Explicit error propagation:** return the component's documented error/result type
-  (shared error/result APIs will be designed under TDD when needed). Let errors reach the caller without
+  and let errors reach the caller without
   translating them unless translation is strictly required to preserve
   encapsulation. Every error return must be checked—never silence errors with
   `(void)` casts. Never throw, never use `errno`-style globals.

@@ -1,11 +1,13 @@
 # Machine Learning from Scratch — Modern C++20
 
-An educational, embedded-compatible machine learning library developed from first
-principles. **Current stage: infrastructure bootstrap; no ML algorithms implemented.**
+Learn machine learning from first principles by deriving equations, working numerical
+examples and building a C++20 library. The lessons connect the mathematics to tested
+code and its memory and computational costs.
 
-Core requirements: no heap allocation, no exceptions, no RTTI, explicit ownership,
-deterministic resource bounds, and independently testable components. Training and
-inference remain separate. CMake + Ninja build the project; Nix supplies the tools.
+Predictable storage and separate training and inference components make the library
+suitable for experiments such as sensor calibration and embedded inference. The build
+infrastructure is ready; the first lesson introduces a one-input linear model. See
+[progress](docs/PROGRESS.md) for the current status.
 
 ## Quick start
 
@@ -18,15 +20,12 @@ You do not need NixOS. Ubuntu/Debian users can install the initial prerequisites
 git clone https://github.com/Mrunmoy/machine-learning.git
 cd machine-learning
 ./tools/bootstrap.sh
-./tools/dev.sh build
-./tools/dev.sh test
 ```
 
 Bootstrap checks the platform and Nix installation, downloads pinned dependencies,
 prints tool diagnostics, builds, and runs the host tests. Expect a successful CTest
 summary and `Bootstrap complete`. First setup needs internet access and can take
 several minutes; no compiler or GoogleTest installation is required separately.
-The installer is never run implicitly and system packages are never changed by our scripts.
 
 ## Common commands
 
@@ -45,26 +44,15 @@ analysis, size/allocation checks, coverage when production code exists, and an A
 compile/link smoke check. It stops on failure. Coverage is **N/A** during bootstrap;
 fixture coverage does not count as production coverage.
 
-## Documentation
+## Explore the project
 
-- [Project requirements](docs/PROJECT_BRIEF.md)
-- [Development setup, troubleshooting and dependencies](docs/DEVELOPMENT.md)
-- [Coding standard](docs/CODING_STANDARD.md) and [architecture](docs/ARCHITECTURE.md)
-- [Testing strategy](docs/TEST_STRATEGY.md) and [bootstrap contracts](docs/BOOTSTRAP_CONTRACT.md)
-- [Adoption decisions](docs/DESIGN_DECISIONS.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md)
-- [Progress](docs/PROGRESS.md), [journal](docs/journal/m0-infrastructure.md), and [lessons](docs/lessons/README.md)
-- [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md) and [memory budget](docs/MEMORY_BUDGET.md)
+- [Lessons](docs/lessons/README.md) and [roadmap](docs/IMPLEMENTATION_PLAN.md)
+- [Setup, supported platforms and troubleshooting](docs/DEVELOPMENT.md)
+- [Architecture](docs/ARCHITECTURE.md) and [design decisions](docs/DESIGN_DECISIONS.md)
+- [Coding standard](docs/CODING_STANDARD.md), [testing](docs/TEST_STRATEGY.md)
+  and [resource measurement](docs/MEMORY_BUDGET.md)
 
-Linux x86_64 is the initial verification platform. An aarch64-linux Nix shell is
-defined but not yet validated. macOS and native Windows are not validated. The ARM
-smoke target is not board firmware and does not establish on-device correctness.
-
-## Contributing
-
-Use feature branches and small PRs. Write failing behavioral tests before functional
-implementation, record Red–Green–Refactor evidence, run `./tools/dev.sh verify`, and
-update documentation. Allow three review rounds per chunk; resolve mandatory findings
-before progressing. See [the review workflow](docs/DEVELOPMENT.md#reviews).
+For contributions, see the [development and review workflow](docs/DEVELOPMENT.md#reviews).
 
 [MIT licensed](LICENSE). Engineering conventions are adapted from the author's
 [network-stack repository](https://github.com/Mrunmoy/charon).

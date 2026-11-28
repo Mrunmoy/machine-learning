@@ -374,7 +374,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    # Ensure gh uses GITHUB_TOKEN from Actions environment cleanly.
     if "GITHUB_TOKEN" in os.environ and "GH_TOKEN" not in os.environ:
         os.environ["GH_TOKEN"] = os.environ["GITHUB_TOKEN"]
     raise SystemExit(main())

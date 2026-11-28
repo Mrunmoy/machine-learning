@@ -1,8 +1,5 @@
 # Lesson 1 — A one-input linear model
 
-Status: in progress, step 1 introduced; learner checkpoint pending.
-Date: 2026-11-29. No algorithm implementation or tests have started.
-
 ## Step 1: What is a model?
 
 Suppose a sensor outputs voltage and we want to predict temperature. For this
@@ -53,21 +50,14 @@ Using w = 20 and b = 10:
 \]
 
 Multiplication scales the voltage into a temperature change; addition supplies the
-baseline. This is a prediction at a voltage between the supplied examples, not a new
-reference measurement or proof that every physical sensor follows this relationship.
+baseline. This predicts a temperature at a voltage between the supplied examples.
 
-## Learner checkpoint
+## Exercise
 
 Using the same parameters, what temperature do we predict at x = 0.5 V?
-Write out the multiplication and addition. Answer and understanding are not yet recorded.
+Write out the multiplication and addition.
 
-## Engineering connection and next step
+## Resource cost
 
-One prediction requires two scalar parameters, one multiplication and one addition:
-constant storage and constant operation count. Numerical type, finite-input policy,
-overflow behavior, tolerances, ownership and public contracts will be specified before
-C++ implementation. No dynamic allocation is needed for this formula.
-
-After the checkpoint, we will quantify prediction error before introducing a training
-rule. Later steps will derive a loss, explain parameter updates, work examples, define
-contracts, write failing tests, and implement collaboratively. Those steps are pending.
+One prediction uses two scalar parameters, one multiplication and one addition:
+constant storage and operation count, with no dynamic allocation.

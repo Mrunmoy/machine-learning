@@ -1,6 +1,6 @@
 # Development environment
 
-## One supported setup path
+## Setup
 
 Install Git and Nix, clone the repository, and run `./tools/bootstrap.sh`. The script
 prints the official Nix installation command if Nix is absent. Complete that system
@@ -9,14 +9,13 @@ install a Linux distribution in WSL2 and run all commands inside that distributi
 
 The repository commits both `flake.nix` and `flake.lock`. The lock pins nixpkgs and
 flake-utils; compiler, library and tool versions come from that pinned package set.
-The original networking repository uses nixos-24.05; this project initially inherits
-that package-set branch. Updating it is a separate reviewed dependency change.
+The initial package set uses nixos-24.05.
 
 The Nix shell provides GCC, Clang, clang-format, clang-tidy, ARM GCC, binutils, CMake,
 Ninja, GoogleTest/GoogleMock, GDB, Python and gcovr. Python tooling uses only its
 standard library. No pip installation or separate GoogleTest download is needed.
 Tools and their transitive dependencies are downloaded into the Nix store, not Git.
-A first setup requires network access; this is not an offline distribution.
+First setup requires network access.
 
 | Dependency | Source / version authority |
 |---|---|
@@ -26,11 +25,15 @@ A first setup requires network access; this is not an offline distribution.
 | Initial Nix installation | https://nixos.org/download/ |
 | Initial Git/Bash/curl | Host distribution packages |
 
+Linux x86_64 is verified in CI. An aarch64-linux Nix shell is defined but has not
+been validated; neither have macOS or native Windows. The Cortex-M4 target checks
+compilation and linking; on-device execution requires a board integration.
+
 ## Commands and presets
 
 Run `./tools/dev.sh help` for commands. Scripts resolve their own repository path,
 so they also work when invoked from another current directory. They enter the pinned
-shell automatically unless already inside it. They never silently use system tools.
+shell automatically unless already inside it.
 
 To use an interactive shell:
 
@@ -67,7 +70,7 @@ GoogleTest must be discoverable through `CMAKE_PREFIX_PATH` for manual builds.
 
 - **Nix missing:** follow the installer link printed by bootstrap, then start a new shell.
 - **Nix daemon/store permission error:** check the Nix installation and daemon; do not
-  run project builds with sudo. Agent sandboxes may need explicit store access.
+  run project builds with sudo.
 - **Download/proxy failure:** verify access to GitHub and the configured Nix binary
   cache (`cache.nixos.org` by default), then rerun bootstrap; downloads are cached.
 - **Missing GoogleTest:** use `tools/dev.sh`, or configure your system CMake package path.
@@ -92,31 +95,30 @@ reference; in that fallback, clear unused generated build directories to limit c
 
 ## CI
 
-GitHub-hosted Ubuntu runs the pinned Nix environment for a clean checkout. This avoids
-assuming the reference project's private `charon` runner exists. Each workflow runs
+GitHub-hosted Ubuntu runs the pinned Nix environment for a clean checkout. CI runs
 bootstrap and the documented commands. Fork PRs receive the same unprivileged build
 checks. No self-hosted credentials are exposed to fork code.
 
 Coverage reports, ARM stack-usage output, and linker maps are uploaded as artifacts.
 Branch protection must require the CI check in repository settings; a workflow file
-cannot configure that server-side policy. Remote results must be recorded before
-calling a milestone complete.
+cannot configure that server-side policy.
 
 ## Reviews
 
-Bootstrap PR #1 is reviewed through the local CLI command below. GitHub cannot dispatch
-the new workflow until it exists on the default branch; that branch initially contains
-only the README. After bootstrap merges, the adapted Claude workflow is manually dispatched with a PR number and requires a
+Use feature branches and small PRs, run `./tools/dev.sh verify`, and merge after
+review and green CI.
+
+The Claude review workflow is manually dispatched with a PR number. It requires a
 trusted self-hosted runner labeled `ml`, authenticated Claude CLI, Python and `gh`.
 It checks out the default branch tooling and reviews the PR diff; it does not execute
 the PR code. Do not trigger it on arbitrary self-hosted pull_request events.
 The configured Claude account needs sufficient API credit or a working CLI subscription login.
 An inherited `ANTHROPIC_API_KEY` takes precedence over an existing subscription login.
-To deliberately use that login for a review, run:
+Set `PR_NUMBER` and `PR_HEAD_SHA` to the PR number and current head commit, then run:
 
 ```bash
-python3 tools/claude_pr_review.py --repo Mrunmoy/machine-learning --pr 1 \
-    --commit <current-pr-head-sha> --auth subscription
+python3 tools/claude_pr_review.py --repo Mrunmoy/machine-learning --pr "$PR_NUMBER" \
+    --commit "$PR_HEAD_SHA" --auth subscription
 ```
 
 `--auth subscription` removes API-key/token overrides only from the Claude child process;
@@ -128,8 +130,7 @@ review dispatch and is separate from the unprivileged build workflow.
 
 Record up to three review rounds per chunk in the journal, including commit IDs,
 findings, resolutions and validation. If mandatory findings remain after round three,
-keep the chunk open and discuss scope rather than merging. An unavailable reviewer
-is recorded as unavailable; it is never represented as a successful review.
+keep the chunk open and discuss scope rather than merging.
 
 Review execution is bounded to eight complete file batches, five minutes per Claude call,
 and one minute per GitHub command. The workflow allows 60 minutes, including overhead.
