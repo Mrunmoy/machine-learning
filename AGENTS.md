@@ -8,14 +8,15 @@ dependency injection and downward-only dependencies. Training must not be requir
 inference. Follow tests-first Red–Green–Refactor and document intended failing evidence.
 
 Use ./tools/dev.sh for the locked Nix environment and ./tools/dev.sh verify before a PR.
+Do not weaken quality gates to make a build pass.
 Every component needs a README, contracts, co-located tests and requirement/equation
 traceability. Maintain the journal and progress log. No direct main pushes; use small
 feature PRs, allow three review rounds, and resolve mandatory findings before continuing.
 
 Teach each algorithm collaboratively: derive equations, work a manual example, explain
 operations, define contracts, then implement under TDD. Do not implement algorithms
-ahead of the user's learning progression. Infrastructure may be automated. Keep mathematical operations explicit rather than
-hiding them behind external ML libraries. Document intentional deviations from the
+ahead of the user's learning progression. Infrastructure may be automated. Keep
+mathematical operations explicit rather than hiding them behind external ML libraries. Document intentional deviations from the
 engineering requirements and obtain approval before adopting them.
 
 Complete milestones only after verification and remote CI pass, mandatory findings

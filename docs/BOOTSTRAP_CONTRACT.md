@@ -1,6 +1,7 @@
 # Infrastructure contract
 
-The [infrastructure journal](journal/m0-infrastructure.md) records verification results.
+The table names verification mechanisms; the
+[infrastructure journal](journal/m0-infrastructure.md) records execution results.
 
 | ID | Contract | Verification |
 |---|---|---|

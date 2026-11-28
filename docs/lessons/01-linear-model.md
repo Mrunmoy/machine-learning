@@ -5,7 +5,7 @@
 Suppose a sensor outputs voltage and we want to predict temperature. For this
 invented calibration example, reference measurements give us these pairs:
 
-| Input voltage x (V) | Measured temperature y (degrees C) |
+| Input voltage $x$ (V) | Measured temperature $y$ (degrees C) |
 |---:|---:|
 | 0 | 10 |
 | 1 | 30 |
@@ -15,8 +15,8 @@ An input is also called a feature; the measured output we want to predict is the
 Each row is one example. These idealized points lie exactly on a straight line;
 real sensor measurements may contain noise, so exact agreement is not generally expected.
 
-Assume each additional volt changes the predicted temperature by a constant amount w.
-Multiplying x by w gives the change relative to zero volts. Add the baseline b to
+Assume each additional volt changes the predicted temperature by a constant amount $w$.
+Multiplying $x$ by $w$ gives the change relative to zero volts. Add the baseline $b$ to
 obtain the prediction. This gives equation LM-001:
 
 $$
@@ -29,21 +29,21 @@ $$
 - $w$: the slope or weight, measured in degrees C per volt.
 - $b$: the intercept or bias, measured in degrees C; prediction at zero volts.
 
-This is commonly called a linear model (more precisely, affine when b is nonzero).
+This is commonly called a linear model (more precisely, affine when $b$ is nonzero).
 The weight and bias are its parameters. Training chooses parameters from examples;
 inference evaluates the model using chosen parameters.
 
 ## Derive the parameters by inspection
 
-At x = 0, multiplication gives w times 0 = 0, leaving prediction b. The first row
-therefore suggests b = 10 degrees C. Each increase of 1 V raises the measured
-value by 20 degrees C, giving w = 20 degrees C/V for these idealized examples.
+At $x = 0$, multiplication gives $w \times 0 = 0$, leaving prediction $b$. The first row
+therefore suggests $b = 10$ degrees C. Each increase of 1 V raises the measured
+value by 20 degrees C, giving $w = 20$ degrees C/V for these idealized examples.
 
 We have inferred these parameters manually. An automated training rule is a later step.
 
 ## Worked example: 1.5 V
 
-Using w = 20 and b = 10:
+Using $w = 20$ and $b = 10$:
 
 $$
 \hat{y} = 20(1.5) + 10 = 30 + 10 = 40\;\text{degrees C}.
@@ -54,7 +54,7 @@ baseline. This predicts a temperature at a voltage between the supplied examples
 
 ## Exercise
 
-Using the same parameters, what temperature do we predict at x = 0.5 V?
+Using the same parameters, what temperature do we predict at $x = 0.5$ V?
 Write out the multiplication and addition.
 
 ## Resource cost

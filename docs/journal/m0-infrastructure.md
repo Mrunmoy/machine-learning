@@ -50,3 +50,7 @@ Review of `20629ee` confirmed the comment-only code changes and traceability
 consolidation. Follow-up edits clarify coverage status, link verification evidence
 and align the existing lesson's symbol glossary with its equations. The introductory
 lesson originated in `3bf6c17`; its scope is recorded in the [lesson journal](m1-linear-model.md).
+
+Final review of `ab93db4` identified the missing quality-gate preservation rule,
+now restored in AGENTS.md, and minor wrapping and notation issues. All three review
+rounds and their dispositions are recorded in PR #2.
