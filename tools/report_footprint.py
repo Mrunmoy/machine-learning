@@ -19,21 +19,27 @@ def archive_sizes(path: Path, size_tool: str = "size") -> tuple[int, int, int]:
         capture_output=True,
         text=True,
         check=True,
+        timeout=30,
     )
-    text_total = 0
-    data_total = 0
-    bss_total = 0
+    totals = [0, 0, 0]
+    rows = 0
     for line in proc.stdout.splitlines():
         parts = line.split()
-        if len(parts) < 4 or parts[0] == "text":
+        if not parts or parts == ["text", "data", "bss", "dec", "hex", "filename"]:
             continue
+        if len(parts) < 6:
+            raise ValueError(f"Unrecognized size output for {path}: {line}")
         try:
-            text_total += int(parts[0])
-            data_total += int(parts[1])
-            bss_total += int(parts[2])
-        except ValueError:
-            continue
-    return text_total, data_total, bss_total
+            values = [int(value) for value in parts[:3]]
+        except ValueError as error:
+            raise ValueError(f"Invalid size row for {path}: {line}") from error
+        if any(value < 0 for value in values):
+            raise ValueError(f"Negative section size for {path}: {line}")
+        totals = [total + value for total, value in zip(totals, values)]
+        rows += 1
+    if rows == 0:
+        raise ValueError(f"No object sizes reported for {path}")
+    return totals[0], totals[1], totals[2]
 
 
 def main(argv: list[str]) -> int:
@@ -41,13 +47,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--size", default="size")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args(argv)
-    argv = args.files
     rows: list[tuple[str, int, int, int]] = []
     tot_text = 0
     tot_data = 0
     tot_bss = 0
 
-    for item in argv:
+    for item in args.files:
         path = Path(item)
         if not path.exists():
             print(f"Missing archive: {path}", file=sys.stderr)
@@ -59,7 +64,7 @@ def main(argv: list[str]) -> int:
         tot_bss += b
 
     lines = [
-        "### Machine Learning Static Footprint (`-Os`)",
+        "### Machine Learning Static Footprint",
         "",
         "| Archive | Code (`.text`) | Init Data (`.data`) | Zero RAM (`.bss`) | Flash (`.text+.data`) | Static RAM (`.data+.bss`) |",
         "|---|---:|---:|---:|---:|---:|",

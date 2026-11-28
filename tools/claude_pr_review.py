@@ -29,6 +29,7 @@ def run_cmd(
         capture_output=True,
         text=True,
         check=False,
+        timeout=600,
     )
     if proc.returncode != 0:
         raise RuntimeError(
@@ -195,6 +196,23 @@ Rules for JSON output:
 """
 
 
+def validate_review(review: Any) -> dict[str, Any]:
+    """Fail explicitly on malformed output rather than silently dropping findings."""
+    if not isinstance(review, dict):
+        raise ValueError("Malformed review: expected a JSON object; nothing posted")
+    if not isinstance(review.get("summary"), str) or review.get("event") not in {
+        "COMMENT", "REQUEST_CHANGES"
+    } or not isinstance(review.get("comments"), list):
+        raise ValueError("Malformed review: invalid summary/event/comments; nothing posted")
+    for comment in review["comments"]:
+        if (not isinstance(comment, dict)
+                or not isinstance(comment.get("path"), str)
+                or not isinstance(comment.get("body"), str)
+                or type(comment.get("line")) is not int):
+            raise ValueError("Malformed review comment; nothing posted")
+    return review
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Claude inline PR review.")
     parser.add_argument("--repo", required=True, help="owner/repo")
@@ -229,7 +247,7 @@ def main() -> int:
             "Complete changed-file inventory:\n" + "\n".join(valid_lines) + "\n\n"
         )
         prompt = context + build_prompt(coding_standard, chunk)
-        reviews.append(extract_json_object(run_claude(prompt, args.auth)))
+        reviews.append(validate_review(extract_json_object(run_claude(prompt, args.auth))))
     review = {
         "summary": "\n\n".join(str(item.get("summary", "")) for item in reviews),
         "event": "REQUEST_CHANGES" if any(

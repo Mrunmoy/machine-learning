@@ -108,6 +108,8 @@ function(ml_tests_enabled module_name out_var)
 endfunction()
 
 function(ml_add_tests module_name)
+    string(TOUPPER "${module_name}" _mod_upper)
+    set_property(GLOBAL APPEND PROPERTY ML_TEST_MODULES "${_mod_upper}")
     ml_tests_enabled("${module_name}" _enabled)
     if(NOT _enabled)
         return()

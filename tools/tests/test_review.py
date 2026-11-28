@@ -43,6 +43,22 @@ class CompleteReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exceeds"):
             review.split_diff("diff --git a/a b/a\n" + "x" * 50, 30)
 
+    def test_matching_pr_head_allows_review(self):
+        with patch.object(review, "run_cmd", return_value="old-head\n"):
+            review.verify_head("owner/repo", 1, "old-head")
+
+    def test_malformed_batch_fails_explicitly_before_posting(self):
+        for batch in ([], {"summary": "ok", "event": "COMMENT", "comments": ["bad"]},
+                      {"summary": "ok", "event": "COMMENT", "comments": None}):
+            with self.subTest(batch=batch):
+                with self.assertRaisesRegex(ValueError, "Malformed review"):
+                    review.validate_review(batch)
+
+    def test_valid_batch_preserves_findings(self):
+        batch = {"summary": "finding", "event": "COMMENT", "comments": [
+            {"path": "tools/dev.py", "line": 4, "body": "Fix this"}]}
+        self.assertEqual(review.validate_review(batch), batch)
+
     def test_changed_pr_head_prevents_posting_stale_review(self):
         with patch.object(review, "run_cmd", return_value="new-head\n"):
             with self.assertRaisesRegex(RuntimeError, "head changed"):

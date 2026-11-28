@@ -46,7 +46,8 @@ commit b5c23544d0b29f3f02260bd6bbee1f485bdc4825 from a clean checkout.
   Claude CLI failed with "Credit balance is too low". No review was posted; no completed
   review round is claimed. The configured API authentication took precedence over the
   CLI login. Credentials and account routing were not changed.
-- Rounds 2–3: not attempted because the same account-credit blocker remains.
+- At the initial bootstrap handoff, further rounds were not attempted. This historical
+  credit blocker is superseded by the subscription-login resolution below.
 - PR #1 remains unmerged pending review. The stricter sanitizer profile passed all three local CTests.
   Final head CI status is available in PR checks and must be green before merge. No algorithm work begins before infrastructure review. Coverage is N/A because production src contains no C++ implementation.
 Do not mark this milestone complete until mandatory gates and reviews are resolved.
@@ -81,3 +82,29 @@ Changes addressing all findings:
 Eighteen tooling tests pass in Nix, including the real compiler/CMake/clang-tidy tests.
 Full local verification passed after the fixes: all host profiles, strict analysis,
 allocation scans and ARM compile/link checks. Complete follow-up review is next.
+
+## Complete review round 2
+
+Review 6100012797 covered all file batches on b671679. It reported no blocking defects
+and fourteen improvement comments; all were addressed before the final round:
+
+- Reject libstdc++ throw helpers and end-catch hooks; expand plain allocation/exception
+  and 32-/64-bit placement-new regression cases.
+- Footprint parsing fails on missing or corrupt rows instead of reporting false zeros;
+  tests cover archive totals, empty output, header-only output and corrupt mixed rows.
+  Removed the unsupported -Os label and argv rebinding.
+- Validate model-output structure immediately per batch. Malformed entries fail with
+  an explicit diagnostic before any review is posted, rather than silently discarding
+  potential findings or crashing later with AttributeError.
+- Reject unknown module override names. Test all four global/module switch combinations,
+  matching-head acceptance and mismatch rejection. External regression tools have a
+  60-second timeout and retain failure diagnostics; review subprocesses are also bounded.
+- Pin workflow actions to verified upstream commit SHAs. Document that PR #1 uses local
+  review because workflow_dispatch is unavailable before its workflow lands on main.
+- Mark the original credit-blocker journal entry as superseded.
+
+Red evidence: missing/corrupt footprint outputs falsely passed; unknown module options
+configured successfully; throw-helper/end-catch symbols were undetected; model validation
+was missing. The new tests failed for each condition before implementation.
+Twenty-four tooling tests now pass; the full local verification pipeline passes.
+Round 3 will review these fixes; its result and final CI status are recorded in PR #1.

@@ -49,6 +49,7 @@ FORBIDDEN_SYMBOLS: frozenset[str] = frozenset(
         "__cxa_begin_catch",
         "__dynamic_cast",
         "__cxa_rethrow",
+        "__cxa_end_catch",
         "__cxa_free_exception",
         "__gxx_personality_v0",
         "_Unwind_Resume",
@@ -62,6 +63,7 @@ def check_archive(path: Path, nm: str = "nm") -> list[str]:
         capture_output=True,
         text=True,
         check=True,
+        timeout=30,
     )
 
     violations: list[str] = []
@@ -81,7 +83,8 @@ def check_archive(path: Path, nm: str = "nm") -> list[str]:
             r"_Zn[aw][mj](?:St11align_val_t)?(?:RKSt9nothrow_t)?"
             r"|_Zd[la]Pv(?:[mj])?(?:St11align_val_t)?(?:RKSt9nothrow_t)?", base_sym)
         type_info = base_sym.startswith(("_ZTI", "_ZTVN10__cxxabiv1"))
-        if base_sym in FORBIDDEN_SYMBOLS or allocating_operator or type_info:
+        throw_helper = re.match(r"_ZSt\d+__throw_", base_sym)
+        if base_sym in FORBIDDEN_SYMBOLS or allocating_operator or type_info or throw_helper:
             violations.append(f"{path.name}({current_obj}): forbidden undefined symbol '{sym}'")
     return violations
 

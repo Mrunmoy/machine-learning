@@ -29,7 +29,9 @@ class SymbolVerification(unittest.TestCase):
     def test_runtime_and_sized_aligned_symbols_are_rejected(self):
         forbidden = ["_ZdlPvmSt11align_val_t", "_ZdaPvjSt11align_val_t",
                      "__cxa_rethrow", "__cxa_free_exception", "__gxx_personality_v0",
-                     "_Unwind_Resume", "_ZTVN10__cxxabiv117__class_type_infoE", "_ZTIi"]
+                     "_Unwind_Resume", "_ZTVN10__cxxabiv117__class_type_infoE", "_ZTIi", "_ZSt20__throw_length_errorPKc", "__cxa_end_catch",
+                     "_Znwj", "_Znwm", "_Znaj", "_Znam", "_ZdlPv", "calloc", "realloc",
+                     "free", "__cxa_allocate_exception", "__cxa_throw"]
         for symbol in forbidden:
             with self.subTest(symbol=symbol):
                 result = subprocess.CompletedProcess([], 0, "fixture.o:\n U " + symbol + "\n", "")
@@ -37,9 +39,12 @@ class SymbolVerification(unittest.TestCase):
                     self.assertTrue(symbols.check_archive(Path("fixture.a")))
 
     def test_placement_new_is_allowed(self):
-        result = subprocess.CompletedProcess([], 0, "fixture.o:\n U _ZnwmPv\n", "")
-        with patch.object(symbols.subprocess, "run", return_value=result):
-            self.assertFalse(symbols.check_archive(Path("fixture.a")))
+        for symbol in ("_ZnwmPv", "_ZnwjPv", "_ZnamPv", "_ZnajPv"):
+            with self.subTest(symbol=symbol):
+                result = subprocess.CompletedProcess([], 0, "fixture.o:\n U " + symbol + "\n", "")
+                with patch.object(symbols.subprocess, "run", return_value=result):
+                    self.assertFalse(symbols.check_archive(Path("fixture.a")))
+
 
 
 if __name__ == "__main__":

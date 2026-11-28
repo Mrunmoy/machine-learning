@@ -104,7 +104,9 @@ calling a milestone complete.
 
 ## Reviews
 
-The adapted Claude workflow is manually dispatched with a PR number and requires a
+Bootstrap PR #1 is reviewed through the local CLI command below. GitHub cannot dispatch
+the new workflow until it exists on the default branch; that branch initially contains
+only the README. After bootstrap merges, the adapted Claude workflow is manually dispatched with a PR number and requires a
 trusted self-hosted runner labeled `ml`, authenticated Claude CLI, Python and `gh`.
 It checks out the default branch tooling and reviews the PR diff; it does not execute
 the PR code. Do not trigger it on arbitrary self-hosted pull_request events.
