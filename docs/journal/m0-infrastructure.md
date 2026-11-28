@@ -45,3 +45,8 @@ and consolidates infrastructure traceability. Review of `9c9b003` identified equ
 rendering and policy-preservation issues; fixes retain the original ADR-003 scope
 and place work instructions in AGENTS.md. Existing mathematical test requirements
 and architecture constraints remain in their respective documents.
+
+Review of `20629ee` confirmed the comment-only code changes and traceability
+consolidation. Follow-up edits clarify coverage status, link verification evidence
+and align the existing lesson's symbol glossary with its equations. The introductory
+lesson originated in `3bf6c17`; its scope is recorded in the [lesson journal](m1-linear-model.md).

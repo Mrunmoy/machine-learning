@@ -41,7 +41,7 @@ several minutes; no compiler or GoogleTest installation is required separately.
 
 `verify` runs tooling tests, formatting, GCC/Clang/Release/sanitizer tests, static
 analysis, size/allocation checks, coverage when production code exists, and an ARM
-compile/link smoke check. It stops on failure. Coverage is **N/A** during bootstrap;
+compile/link smoke check. It stops on failure. Coverage is **N/A** until production components exist;
 fixture coverage does not count as production coverage.
 
 ## Explore the project

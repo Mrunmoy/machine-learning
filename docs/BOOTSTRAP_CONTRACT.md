@@ -1,5 +1,7 @@
 # Infrastructure contract
 
+The [infrastructure journal](journal/m0-infrastructure.md) records verification results.
+
 | ID | Contract | Verification |
 |---|---|---|
 | INF-001 | Fresh clone uses locked Nix dependencies, without a global GoogleTest installation | `flake.lock`, bootstrap and clean CI |

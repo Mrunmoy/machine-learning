@@ -23,11 +23,11 @@ $$
 \hat{y} = wx + b.
 $$
 
-- x: the input voltage.
-- y: the reference temperature measured for an example.
-- y-hat: our predicted temperature; the hat distinguishes prediction from measurement.
-- w: the slope or weight, measured in degrees C per volt.
-- b: the intercept or bias, measured in degrees C; prediction at zero volts.
+- $x$: the input voltage.
+- $y$: the reference temperature measured for an example.
+- $\hat{y}$: our predicted temperature; the hat distinguishes prediction from measurement.
+- $w$: the slope or weight, measured in degrees C per volt.
+- $b$: the intercept or bias, measured in degrees C; prediction at zero volts.
 
 This is commonly called a linear model (more precisely, affine when b is nonzero).
 The weight and bias are its parameters. Training chooses parameters from examples;
