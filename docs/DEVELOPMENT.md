@@ -86,9 +86,9 @@ Nix, which is the relevant environment for reproducibility.
 Update dependencies deliberately using `nix flake update` with flakes enabled, inspect
 the `flake.lock` diff, run the full verification pipeline, and submit a dedicated PR.
 Normal scripts use `--no-write-lock-file` and cannot silently update the lock.
-The project source is passed as an explicit path so bootstrap also works from a source
-archive without Git metadata. Large generated build trees can increase Nix path-copy
-cost; clear unused generated build directories when needed.
+Tracked checkouts use Nix's Git source filtering so ignored build output is not copied
+into the Nix store. Source archives or initial untracked flakes fall back to a path
+reference; in that fallback, clear unused generated build directories to limit copying.
 
 ## CI
 
@@ -130,3 +130,8 @@ Record up to three review rounds per chunk in the journal, including commit IDs,
 findings, resolutions and validation. If mandatory findings remain after round three,
 keep the chunk open and discuss scope rather than merging. An unavailable reviewer
 is recorded as unavailable; it is never represented as a successful review.
+
+Review execution is bounded to eight complete file batches, five minutes per Claude call,
+and one minute per GitHub command. The workflow allows 60 minutes, including overhead.
+Oversized reviews fail explicitly and should be split into smaller PRs. The coding
+standard is required and loaded relative to the script regardless of caller directory.

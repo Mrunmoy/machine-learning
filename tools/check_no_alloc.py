@@ -81,7 +81,9 @@ def check_archive(path: Path, nm: str = "nm") -> list[str]:
         base_sym = sym.split("@", 1)[0]
         allocating_operator = re.fullmatch(
             r"_Zn[aw][mj](?:St11align_val_t)?(?:RKSt9nothrow_t)?"
-            r"|_Zd[la]Pv(?:[mj])?(?:St11align_val_t)?(?:RKSt9nothrow_t)?", base_sym)
+            r"|_Zd[la]Pv(?:[mj])?(?:St11align_val_t)?(?:RKSt9nothrow_t)?",
+            base_sym,
+        )
         type_info = base_sym.startswith(("_ZTI", "_ZTVN10__cxxabiv1"))
         throw_helper = re.match(r"_ZSt\d+__throw_", base_sym)
         if base_sym in FORBIDDEN_SYMBOLS or allocating_operator or type_info or throw_helper:
@@ -94,9 +96,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--nm", default="nm")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args(argv)
-    argv = args.files
+    files = args.files
     all_violations: list[str] = []
-    for item in argv:
+    for item in files:
         path = Path(item)
         if not path.exists():
             print(f"Missing target file: {path}", file=sys.stderr)
@@ -109,7 +111,10 @@ def main(argv: list[str]) -> int:
             print(f"  - {v}", file=sys.stderr)
         return 1
 
-    print(f"Verified zero dynamic allocation / exception / RTTI symbols across {len(argv)} archive(s).")
+    print(
+        "Verified zero dynamic allocation / exception / RTTI symbols "
+        f"across {len(files)} archive(s)."
+    )
     return 0
 
 

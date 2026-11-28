@@ -1,6 +1,7 @@
 # Infrastructure contract
 
-Status: implemented and locally verified; review pending, 2026-11-29.
+Status: implemented; three review rounds addressed and locally verified, 2026-11-29.
+Final head CI must pass before merge.
 
 No ML algorithms are part of this milestone. Build fixtures test infrastructure only.
 

@@ -2,15 +2,14 @@
 
 Updated: 2026-11-29.
 
-- Initial README commit pushed to main at the user's explicit request.
 - Infrastructure branch: feat/infrastructure-bootstrap.
-- Standards, locked dependencies, scripts, build profiles and CI: implemented; full local verification passed.
-- ML algorithms: not started.
-- [PR #1](https://github.com/Mrunmoy/machine-learning/pull/1): open, unmerged.
-- Clean-checkout CI run 46186944787: passed on b5c2354; subsequent head status is reported by the PR checks.
-- Claude authentication: resolved through existing subscription login; explicit per-review selection added.
-- Review rounds 1–2: all findings addressed with regression tests; final round in progress.
-- Tooling suite: 24 tests; full local pipeline passed after review fixes.
-- Review completion remains a prerequisite before algorithm development.
+- [PR #1](https://github.com/Mrunmoy/machine-learning/pull/1): prepared for merge; not merged.
+- Standards, locked Nix setup, convenience scripts and full verification infrastructure implemented.
+- Claude authentication fixed using the existing subscription login with child-only auth selection.
+- Three review rounds completed; all findings addressed with regression evidence in the journal.
+- Final local verification: 33 tooling tests, all host profiles, strict analysis, formatting,
+  allocation checks and ARM compile/link passed.
+- GitHub checks on the PR report the final head's clean-checkout CI status; green is required to merge.
+- ML algorithms: not started. The next step after merge is the first collaborative mathematical lesson.
 
-The bootstrap milestone remains open until verification and review evidence are recorded.
+See [the journal](journal/m0-infrastructure.md) for review history and Red–Green–Refactor evidence.

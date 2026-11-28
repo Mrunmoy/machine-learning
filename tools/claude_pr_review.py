@@ -17,10 +17,15 @@ from typing import Any
 
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 MAX_DIFF_CHARS = 120_000
+MAX_REVIEW_BATCHES = 8
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_cmd(
-    cmd: list[str], stdin_text: str | None = None, env: dict[str, str] | None = None
+    cmd: list[str],
+    stdin_text: str | None = None,
+    env: dict[str, str] | None = None,
+    timeout: int = 60,
 ) -> str:
     proc = subprocess.run(
         cmd,
@@ -29,7 +34,7 @@ def run_cmd(
         capture_output=True,
         text=True,
         check=False,
-        timeout=600,
+        timeout=timeout,
     )
     if proc.returncode != 0:
         raise RuntimeError(
@@ -47,11 +52,21 @@ def run_claude(prompt: str, auth: str) -> str:
         for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
             environment.pop(key, None)
     return run_cmd(
-        ["claude", "-p", "--output-format", "text", "--tools", "",
-         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
-         "--disable-slash-commands"],
+        [
+            "claude",
+            "-p",
+            "--output-format",
+            "text",
+            "--tools",
+            "",
+            "--strict-mcp-config",
+            "--mcp-config",
+            '{"mcpServers":{}}',
+            "--disable-slash-commands",
+        ],
         stdin_text=prompt,
         env=environment,
+        timeout=300,
     )
 
 
@@ -68,12 +83,15 @@ def split_diff(diff: str, limit: int = MAX_DIFF_CHARS) -> list[str]:
         current += patch
     if current:
         chunks.append(current)
+    if len(chunks) > MAX_REVIEW_BATCHES:
+        raise ValueError("Review batch budget exceeded; split the PR")
     return chunks
 
 
 def verify_head(repo: str, pr: int, expected: str) -> None:
-    actual = run_cmd(["gh", "pr", "view", str(pr), "--repo", repo,
-                      "--json", "headRefOid", "--jq", ".headRefOid"]).strip()
+    actual = run_cmd(
+        ["gh", "pr", "view", str(pr), "--repo", repo, "--json", "headRefOid", "--jq", ".headRefOid"]
+    ).strip()
     if actual != expected:
         raise RuntimeError("PR head changed; rerun review against the current commit")
 
@@ -84,32 +102,35 @@ def parse_diff_with_line_numbers(diff_text: str) -> tuple[str, dict[str, set[int
     annotated: list[str] = []
     current_file: str | None = None
     right_line = 0
+    in_hunk = False
 
     for raw_line in diff_text.splitlines():
         if raw_line.startswith("diff --git "):
             current_file = None
+            in_hunk = False
             annotated.append(raw_line)
             continue
-        if raw_line.startswith("+++ b/"):
+        if not in_hunk and raw_line.startswith("+++ b/"):
             current_file = raw_line[6:].strip()
             valid_lines.setdefault(current_file, set())
             annotated.append(raw_line)
             continue
-        if raw_line.startswith("--- "):
+        if not in_hunk and raw_line.startswith("--- "):
             annotated.append(raw_line)
             continue
 
         m = HUNK_RE.match(raw_line)
         if m:
+            in_hunk = True
             right_line = int(m.group(1))
             annotated.append(raw_line)
             continue
 
-        if current_file is None:
+        if current_file is None or not in_hunk:
             annotated.append(raw_line)
             continue
 
-        if raw_line.startswith("+") and not raw_line.startswith("+++"):
+        if raw_line.startswith("+"):
             valid_lines[current_file].add(right_line)
             annotated.append(f"[L{right_line}] {raw_line}")
             right_line += 1
@@ -148,23 +169,30 @@ def extract_json_object(raw: str) -> dict[str, Any]:
     start = text.find("{")
     end = text.rfind("}")
     if start != -1 and end != -1 and end > start:
-        return json.loads(text[start : end + 1])
+        try:
+            return json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            pass
 
     raise RuntimeError(f"Could not parse JSON from Claude output:\n{raw[:1000]}")
 
 
 def build_prompt(coding_standard: str, annotated_diff: str) -> str:
-    return f"""You are reviewing a pull request for the `ml` embedded C++20 machine learning library.
+    return f"""Review this pull request for the embedded C++20 machine learning library.
 
 Review strictly against the project coding standard and embedded safety rules below:
-- Zero dynamic memory allocation in library code (no malloc/new/std::vector/std::string/std::function).
+- Zero dynamic memory allocation in library code (no
+  malloc/new/std::vector/std::string/std::function).
 - Compiles with -fno-exceptions and -fno-rtti.
 - SOLID & Single Responsibility; slim function parameter lists.
-- Error codes must trickle up to callers without unnecessary translation; NEVER ignore error returns.
+- Error codes must trickle up to callers without unnecessary translation; NEVER ignore error
+  returns.
 - No relative `#include` paths (`..`); all shared headers via CMake.
-- Explicit shape/aliasing/workspace contracts; numerical stability, justified tolerances, equation-to-test traceability.
+- Explicit shape/aliasing/workspace contracts; numerical stability, justified tolerances, equation-
+  to-test traceability.
 - Inference independent of training and host tooling; no hidden randomness or unbounded iterations.
-- Naming & formatting: snake_case types/functions, m_ members, k_ constants, Allman braces, Doxygen in headers.
+- Naming & formatting: snake_case types/functions, m_ members, k_ constants, Allman braces, Doxygen
+  in headers.
 - Tests under `<module>/tests/` with their own `CMakeLists.txt`, no real-time sleeps.
 - No AI attribution anywhere.
 
@@ -172,7 +200,8 @@ Review strictly against the project coding standard and embedded safety rules be
 {coding_standard}
 
 --- ANNOTATED PR DIFF ---
-Each added or context line is prefixed with `[L<number>]` giving the exact right-side line number in that file.
+Each added or context line is prefixed with `[L<number>]` giving the exact right-side line number in
+  that file.
 {annotated_diff}
 
 --- OUTPUT FORMAT ---
@@ -190,9 +219,11 @@ Respond with ONLY a single valid JSON object (no markdown fences, no extra prose
 }}
 
 Rules for JSON output:
-- Use `"event": "REQUEST_CHANGES"` ONLY for real bugs, safety violations, ignored errors, or hard constraint violations; otherwise use `"event": "COMMENT"`.
+- Use `"event": "REQUEST_CHANGES"` ONLY for real bugs, safety violations, ignored errors, or hard
+  constraint violations; otherwise use `"event": "COMMENT"`.
 - Only attach inline comments to `[L<number>]` lines present in the diff.
-- Keep comments high-signal and concise (max 15 inline comments). If everything looks solid, return an empty `comments` list and a brief positive summary.
+- Keep comments high-signal and concise (max 15 inline comments). If everything looks solid, return
+  an empty `comments` list and a brief positive summary.
 """
 
 
@@ -200,17 +231,26 @@ def validate_review(review: Any) -> dict[str, Any]:
     """Fail explicitly on malformed output rather than silently dropping findings."""
     if not isinstance(review, dict):
         raise ValueError("Malformed review: expected a JSON object; nothing posted")
-    if not isinstance(review.get("summary"), str) or review.get("event") not in {
-        "COMMENT", "REQUEST_CHANGES"
-    } or not isinstance(review.get("comments"), list):
+    if (
+        not isinstance(review.get("summary"), str)
+        or review.get("event") not in {"COMMENT", "REQUEST_CHANGES"}
+        or not isinstance(review.get("comments"), list)
+    ):
         raise ValueError("Malformed review: invalid summary/event/comments; nothing posted")
     for comment in review["comments"]:
-        if (not isinstance(comment, dict)
-                or not isinstance(comment.get("path"), str)
-                or not isinstance(comment.get("body"), str)
-                or type(comment.get("line")) is not int):
+        if (
+            not isinstance(comment, dict)
+            or not isinstance(comment.get("path"), str)
+            or not isinstance(comment.get("body"), str)
+            or type(comment.get("line")) is not int
+        ):
             raise ValueError("Malformed review comment; nothing posted")
     return review
+
+
+def load_coding_standard() -> str:
+    """Read required policy relative to this script, independent of caller cwd."""
+    return (ROOT / "docs/CODING_STANDARD.md").read_text(encoding="utf-8")
 
 
 def main() -> int:
@@ -219,11 +259,14 @@ def main() -> int:
     parser.add_argument("--pr", required=True, type=int, help="Pull request number")
     parser.add_argument("--commit", required=True, help="Head commit SHA")
     parser.add_argument(
-        "--auth", choices=("default", "subscription"), default="default",
+        "--auth",
+        choices=("default", "subscription"),
+        default="default",
         help="Use configured auth, or the existing subscription login without API-key overrides",
     )
     args = parser.parse_args()
 
+    coding_standard = load_coding_standard()
     verify_head(args.repo, args.pr, args.commit)
     diff_text = run_cmd(["gh", "pr", "diff", str(args.pr), "--repo", args.repo])
     if not diff_text.strip():
@@ -233,9 +276,6 @@ def main() -> int:
     annotated_diff, valid_lines = parse_diff_with_line_numbers(diff_text)
     verify_head(args.repo, args.pr, args.commit)
     chunks = split_diff(annotated_diff)
-
-    std_path = Path("docs/CODING_STANDARD.md")
-    coding_standard = std_path.read_text(encoding="utf-8") if std_path.exists() else ""
 
     reviews = []
     for index, chunk in enumerate(chunks, 1):
@@ -250,28 +290,23 @@ def main() -> int:
         reviews.append(validate_review(extract_json_object(run_claude(prompt, args.auth))))
     review = {
         "summary": "\n\n".join(str(item.get("summary", "")) for item in reviews),
-        "event": "REQUEST_CHANGES" if any(
-            str(item.get("event", "")).upper() == "REQUEST_CHANGES" for item in reviews
-        ) else "COMMENT",
+        "event": "REQUEST_CHANGES"
+        if any(str(item.get("event", "")).upper() == "REQUEST_CHANGES" for item in reviews)
+        else "COMMENT",
         "comments": [comment for item in reviews for comment in item.get("comments", [])],
     }
     verify_head(args.repo, args.pr, args.commit)
 
-    summary = str(review.get("summary", "Automated review complete.")).strip()
-    event = str(review.get("event", "COMMENT")).upper()
-    if event not in {"COMMENT", "REQUEST_CHANGES"}:
-        event = "COMMENT"
+    summary = review["summary"].strip()
+    event = review["event"]
 
     inline_comments: list[dict[str, Any]] = []
     fallback_notes: list[str] = []
 
-    for item in review.get("comments", []):
-        path = str(item.get("path", "")).strip()
-        body = str(item.get("body", "")).strip()
-        try:
-            line = int(item.get("line", 0))
-        except (TypeError, ValueError):
-            line = 0
+    for item in review["comments"]:
+        path = item["path"].strip()
+        body = item["body"].strip()
+        line = item["line"]
 
         if not path or not body:
             continue
@@ -332,7 +367,8 @@ def main() -> int:
             raise
 
     print(
-        f"Posted PR #{args.pr} review ({payload['event']}) with {len(inline_comments)} inline comment(s)."
+        f"Posted PR #{args.pr} review ({payload['event']}) "
+        f"with {len(inline_comments)} inline comment(s)."
     )
     return 0
 

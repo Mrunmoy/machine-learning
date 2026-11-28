@@ -57,7 +57,11 @@ def main(argv: list[str]) -> int:
         if not path.exists():
             print(f"Missing archive: {path}", file=sys.stderr)
             return 2
-        t, d, b = archive_sizes(path, args.size)
+        try:
+            t, d, b = archive_sizes(path, args.size)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Footprint error for {path}: {error}", file=sys.stderr)
+            return 2
         rows.append((path.name, t, d, b))
         tot_text += t
         tot_data += d
@@ -66,7 +70,8 @@ def main(argv: list[str]) -> int:
     lines = [
         "### Machine Learning Static Footprint",
         "",
-        "| Archive | Code (`.text`) | Init Data (`.data`) | Zero RAM (`.bss`) | Flash (`.text+.data`) | Static RAM (`.data+.bss`) |",
+        "| Archive | Code (`.text`) | Init Data (`.data`) | Zero RAM (`.bss`) | "
+        "Flash (`.text+.data`) | Static RAM (`.data+.bss`) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for name, t, d, b in rows:

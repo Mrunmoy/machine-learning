@@ -108,3 +108,35 @@ configured successfully; throw-helper/end-catch symbols were undetected; model v
 was missing. The new tests failed for each condition before implementation.
 Twenty-four tooling tests now pass; the full local verification pipeline passes.
 Round 3 will review these fixes; its result and final CI status are recorded in PR #1.
+
+## Final review round 3 and disposition
+
+Review 6100034419 covered de08d70 and supplied 22 functional/robustness/cleanup comments.
+All three review rounds are complete. Final-round findings were resolved with targeted
+regressions and full local verification; no fourth automated round was started.
+
+- Review budget: at most eight batches, 300 seconds per Claude call, 60 seconds per gh
+  call; the workflow allows 60 minutes. An over-budget diff fails explicitly.
+- Required coding standard loads relative to the script, not cwd; missing policy fails
+  before any review request. Cwd and missing-policy tests were red, then green.
+- Hunk-aware diff parsing no longer mistakes +++/--- file content for patch headers.
+  Invalid JSON fragments produce a clear diagnostic. Validated model output is consumed
+  directly rather than coerced a second time.
+- Added hidden-preset filtering, owned-source-only analysis, CLI argument regressions,
+  bounded build commands and shared embedded/tool-test helpers. Relative includes are
+  checked before invoking the formatter.
+- Nix uses Git source filtering for tracked checkouts and a documented path fallback
+  for source archives/untracked bootstrap. Doctor checks ARM nm/size as well as host tools.
+- Footprint CLI catches parser/process failures without a traceback. External regression
+  commands allow five minutes on slower runners and preserve timeout/output diagnostics.
+- Expanded nothrow/aligned symbol tests, included smoke public headers in static analysis,
+  removed argv rebinding and normalized Python line lengths/spacing.
+
+New regression failures observed before implementation: missing policy loader, corrupted
+file/line mapping for header-like content, unbounded review batches, JSON fragment traceback,
+hidden-preset acceptance, dependency-source linting, and footprint CLI traceback.
+Final local result: 33 tooling tests (all executed in Nix), all host CTests, strict static
+analysis, formatting, allocation checks and ARM compile/link passed. CI on the final head
+is the last readiness gate and is linked from PR #1. No ML algorithms or hardware support
+were added; the reference repository remained read-only. The PR is prepared for merge,
+not merged automatically.
